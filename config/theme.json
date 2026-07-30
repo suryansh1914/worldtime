@@ -1,0 +1,25 @@
+{
+  "themeName": "WorldTime Dark Glassmorphism",
+  "version": "2.2.0",
+  "colors": {
+    "primary": "#00f2fe",
+    "secondary": "#4facfe",
+    "background": "#090d16",
+    "cardBg": "rgba(18, 26, 43, 0.7)",
+    "text": "#e2e8f0",
+    "accent": "#10b981",
+    "danger": "#ef4444"
+  },
+  "typography": {
+    "fontFamily": "'Outfit', 'Inter', system-ui, sans-serif",
+    "headingFont": "'Outfit', sans-serif"
+  },
+  "layout": {
+    "heroLayout": "featured-grid",
+    "sidebar": "right",
+    "showTOC": true,
+    "showAuthorBox": true,
+    "showRelatedPosts": true,
+    "showShareButtons": true
+  }
+}

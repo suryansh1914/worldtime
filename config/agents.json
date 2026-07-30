@@ -1,0 +1,16 @@
+{
+  "pipeline": [
+    { "id": "scout", "name": "Multi-Source Scout Agent", "module": "agents/scoutAgent.js", "enabled": true },
+    { "id": "dedup", "name": "Anti-Spam Deduplicator", "module": "duplicates/duplicateDetector.js", "enabled": true },
+    { "id": "research", "name": "Deep Research Agent", "module": "agents/deepResearch.js", "enabled": true },
+    { "id": "factcheck", "name": "Fact Checker & Validator", "module": "agents/factChecker.js", "enabled": true },
+    { "id": "seo", "name": "SEO Strategist AI", "module": "seo/seoStrategist.js", "enabled": true },
+    { "id": "outline", "name": "Outline Architect", "module": "agents/outlineArchitect.js", "enabled": true },
+    { "id": "writer", "name": "Master Content Writer", "module": "agents/contentWriter.js", "enabled": true },
+    { "id": "html_builder", "name": "HTML Builder Agent", "module": "publishing/htmlBuilder.js", "enabled": true },
+    { "id": "schema", "name": "Schema & OpenGraph Generator", "module": "seo/schemaGenerator.js", "enabled": true },
+    { "id": "media", "name": "Media & Asset Optimizer", "module": "media/mediaOptimizer.js", "enabled": true },
+    { "id": "qa", "name": "QA Inspector Agent", "module": "qa/qaInspector.js", "enabled": true },
+    { "id": "publisher", "name": "Blogger Publisher Agent", "module": "publishing/bloggerPublisher.js", "enabled": true }
+  ]
+}

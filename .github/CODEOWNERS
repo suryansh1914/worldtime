@@ -1,0 +1,6 @@
+# These owners will be the default reviewers for pull requests.
+
+*       @worldtime-core
+/docs/  @worldtime-docs
+/backend/intelligence/ @worldtime-ai
+/dashboard/ @worldtime-ui

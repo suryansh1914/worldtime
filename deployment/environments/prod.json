@@ -1,0 +1,8 @@
+{
+  "env": "production",
+  "logLevel": "error",
+  "workerCount": 10,
+  "queueThreshold": 100,
+  "scalingEnabled": true,
+  "apiTimeoutMs": 30000
+}

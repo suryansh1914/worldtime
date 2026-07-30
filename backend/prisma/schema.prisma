@@ -1,0 +1,183 @@
+// ==========================================
+// WorldTime Framework - Prisma Schema
+// Phase 5 - Sprint 1 (Production Infrastructure)
+// ==========================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------
+// 1. Core Platform
+// ------------------------------------------
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  users     User[]
+  apiKeys   ApiKey[]
+}
+
+model User {
+  id             String       @id @default(cuid())
+  email          String       @unique
+  name           String?
+  role           String       @default("editor") // admin, editor, viewer
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model ApiKey {
+  id             String       @id @default(cuid())
+  provider       String       // openai, anthropic, newsapi, etc.
+  encryptedKey   String       // Ciphertext
+  iv             String       // Initialization Vector
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  
+  @@unique([organizationId, provider])
+}
+
+// ------------------------------------------
+// 2. Intelligence & Agents
+// ------------------------------------------
+
+model Agent {
+  id           String   @id
+  name         String
+  version      String
+  capabilities String[]
+  status       String   @default("active")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  executions   AgentExecution[]
+}
+
+model PromptVersion {
+  id          String   @id @default(cuid())
+  promptKey   String
+  version     Int
+  content     String
+  authorId    String
+  isActive    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  
+  @@unique([promptKey, version])
+}
+
+// ------------------------------------------
+// 3. Workflow & Orchestration
+// ------------------------------------------
+
+model WorkflowExecution {
+  id           String   @id @default(cuid())
+  taskId       String
+  status       String   // running, completed, failed, human_review
+  planSnapshot Json     // The generated plan graph
+  qualityScore Float?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  checkpoints  Checkpoint[]
+  agentRuns    AgentExecution[]
+}
+
+model Checkpoint {
+  id                 String            @id @default(cuid())
+  workflowId         String
+  workflow           WorkflowExecution @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  label              String
+  stepIndex          Int
+  blackboardSnapshot Json
+  createdAt          DateTime          @default(now())
+}
+
+model AgentExecution {
+  id            String            @id @default(cuid())
+  workflowId    String
+  workflow      WorkflowExecution @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  agentId       String
+  agent         Agent             @relation(fields: [agentId], references: [id])
+  status        String            // success, failed, retrying
+  latencyMs     Int?
+  promptTokens  Int?
+  compTokens    Int?
+  costEstimate  Float?
+  createdAt     DateTime          @default(now())
+  
+  toolCalls     ToolExecution[]
+}
+
+model ToolExecution {
+  id              String         @id @default(cuid())
+  agentExecId     String
+  agentExecution  AgentExecution @relation(fields: [agentExecId], references: [id], onDelete: Cascade)
+  toolId          String
+  status          String
+  latencyMs       Int?
+  errorMessage    String?
+  createdAt       DateTime       @default(now())
+}
+
+// ------------------------------------------
+// 4. Memory & Observability
+// ------------------------------------------
+
+model MemoryDocument {
+  id        String   @id @default(cuid())
+  source    String
+  title     String
+  content   String
+  metadata  Json
+  createdAt DateTime @default(now())
+  
+  chunks    MemoryChunk[]
+}
+
+model MemoryChunk {
+  id             String         @id @default(cuid())
+  documentId     String
+  document       MemoryDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  chunkIndex     Int
+  content        String
+  embeddingId    String?        // Refers to vector DB if stored externally
+  
+  @@unique([documentId, chunkIndex])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  actorId   String
+  targetId  String?
+  details   Json?
+  timestamp DateTime @default(now())
+}
+
+// ------------------------------------------
+// 5. Plugins & Extensibility
+// ------------------------------------------
+
+model Plugin {
+  id          String   @id
+  name        String
+  type        String   // publisher, connector, mcp_server
+  version     String
+  isEnabled   Boolean  @default(true)
+  config      Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

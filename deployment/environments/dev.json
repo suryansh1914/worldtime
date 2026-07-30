@@ -1,0 +1,8 @@
+{
+  "env": "development",
+  "logLevel": "debug",
+  "workerCount": 2,
+  "queueThreshold": 10,
+  "scalingEnabled": false,
+  "apiTimeoutMs": 60000
+}

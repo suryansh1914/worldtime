@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  # The WorldTime Framework (Backend + Dashboard)
+  worldtime:
+    build: .
+    ports:
+      - "3000:3000" # Dashboard
+      - "4000:4000" # Backend API
+    environment:
+      - DATABASE_URL=postgresql://worldtime:worldtime_pass@postgres:5432/worldtime_db
+      - REDIS_URL=redis://redis:6379
+      - NODE_ENV=production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - worldtime_network
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: worldtime
+      POSTGRES_PASSWORD: worldtime_pass
+      POSTGRES_DB: worldtime_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U worldtime"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - worldtime_network
+
+  # Redis Cache & Queue
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - worldtime_network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  worldtime_network:
+    driver: bridge

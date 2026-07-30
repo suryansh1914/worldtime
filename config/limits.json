@@ -1,0 +1,8 @@
+{
+  "queueMaxCapacity": 100,
+  "maxRetries": 3,
+  "minWordCount": 1000,
+  "maxWordCount": 3500,
+  "apiCooldownMs": 5000,
+  "rateLimitWindowMs": 60000
+}

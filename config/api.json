@@ -1,0 +1,19 @@
+{
+  "openrouter": {
+    "baseUrl": "https://openrouter.ai/api/v1/chat/completions",
+    "defaultModel": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "fallbackModel": "meta-llama/llama-3.1-8b-instruct:free",
+    "timeout": 180000,
+    "referer": "http://localhost:8080",
+    "title": "WorldTime Newsroom"
+  },
+  "blogger": {
+    "baseUrl": "https://www.googleapis.com/blogger/v3",
+    "timeout": 30000
+  },
+  "pollinations": {
+    "baseUrl": "https://image.pollinations.ai/prompt",
+    "width": 1200,
+    "height": 630
+  }
+}

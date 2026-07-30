@@ -1,0 +1,39 @@
+name: WorldTime CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18.x'
+        cache: 'npm'
+        cache-dependency-path: |
+          worldtime/backend/package-lock.json
+          worldtime/dashboard/package-lock.json
+
+    - name: Install Backend Dependencies
+      working-directory: ./backend
+      run: npm ci
+
+    - name: Run Backend Tests
+      working-directory: ./backend
+      run: node tests/simulateSecurity.js && node tests/simulateE2E.js
+
+    - name: Install Dashboard Dependencies
+      working-directory: ./dashboard
+      run: npm ci
+
+    - name: Build Dashboard
+      working-directory: ./dashboard
+      run: npm run build
